@@ -1,38 +1,65 @@
-# The Aether (NeoForge 26.1.2.109 Port)
+# The Aether — unofficial NeoForge 26.1.2 port
 
-[![License: LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue.svg)](LICENSE.txt)
-[![Assets: ARR](https://img.shields.io/badge/Assets-All_Rights_Reserved-red.svg)](LICENSE-ASSETS.txt)
-[![Minecraft Version](https://img.shields.io/badge/Minecraft-26.1.2-brightgreen.svg)]()
-[![NeoForge Version](https://img.shields.io/badge/NeoForge-26.1.2.109-orange.svg)]()
+This repository contains an unofficial downstream port and engine adaptation of
+**The Aether** (1.5.8) for Minecraft 26.1.2 and NeoForge 26.1.2.109.
 
-> **Disclaimer:** This is an unofficial community port and engine adaptation of **The Aether** for **Minecraft 26.1.2 (1.21.4+)** running on **NeoForge 26.1.2.109**. All original mod design, lore, and visual/audio/structure assets are the property of **The Aether Team** and **Gilded Games**.
+This project is not affiliated with, endorsed by, or supported by Mojang,
+Microsoft, The Aether Team, or Gilded Games. Do not report issues specific to
+this 26.1.2 port to the upstream maintainers.
 
----
+## Requirements
 
-## 🌟 Overview
+- Minecraft 26.1.2
+- NeoForge 26.1.2.109 or a compatible 26.1.2 build
+- Java 25
+- Nitrogen Internals `26.1.2-1.3.5-neoforge` (bundled via Jar-in-Jar)
+- Cumulus Menus `26.1.2-2.0.15-neoforge` (bundled via Jar-in-Jar)
 
-This source distribution contains the ported and adapted **LGPL-3.0** source code of The Aether for **NeoForge 26.1.2.109**.
+The same JAR must be installed on the server and on each client.
 
-- **0 `.png` textures, 0 `.ogg` audio files, 0 `.nbt` structure templates, and 0 unmodified 1.21.1 client asset files** are bundled in this source archive or the compiled JAR.
-- At runtime, `AetherAssetBridge.java` mounts all original textures, sounds, models, translations, and the 34 `.nbt` dungeon structure templates directly from the unmodified official `aether-1.21.1-1.5.10-neoforge.jar` release placed in `config/aether-adapted/` (automatically fetched from the official Modrinth CDN with SHA-512 verification on first launch).
-- The JSON files present in this project consist solely of 26.1.2 compatibility descriptors (`items/`, `equipment/`, `models/equipment/`, `atlases/`) and outputs of The Aether's LGPL-3.0 Java data generators adapted to the 26.1.2 registry schema.
+## External assets (All Rights Reserved)
 
----
+This source repository and the compiled `-adapted` JAR contain **0 `.png`
+textures and 0 `.ogg` audio files** from The Aether. All original visual,
+audio, and structure assets remain **All Rights Reserved** by The Aether Team
+(see `LICENSE-ASSETS.txt`).
 
-## 🛠️ Building from Source
+At runtime, `AetherAssetBridge.java` mounts the original textures, sounds,
+models, translations, and dungeon structure templates directly from the
+unmodified official `aether-1.21.1-1.5.10-neoforge.jar` archive stored in
+`config/aether-adapted/` (automatically fetched from the official Modrinth CDN
+with SHA-512 verification on first launch).
 
-### Prerequisites:
-- **Java 25 JDK** installed (configured in `build.gradle` via `JavaLanguageVersion.of(25)`).
-- Internet connection (for Gradle to fetch NeoForge 26.1.2.109 dependencies).
+## Build
 
-### Build Command:
 ```powershell
-.\gradlew.bat build
+.\gradlew.bat clean build
 ```
 
----
+The compiled JAR is written to `build/libs`.
 
-## 📜 Licensing & Legal Notice
+## License and source
 
-1. **Source Code:** Licensed under the **GNU Lesser General Public License v3.0 (LGPL-3.0)**. See [`LICENSE.txt`](LICENSE.txt), [`COPYING.GPL3.txt`](COPYING.GPL3.txt), and [`NOTICE.md`](NOTICE.md) for full terms and modification notices.
-2. **External Assets:** All original graphic assets, sound effects, music, and structure templates remain **All Rights Reserved (ARR)** by **The Aether Team** ([`LICENSE-ASSETS.txt`](LICENSE-ASSETS.txt)) and are loaded externally at runtime from the official 1.21.1 release.
+The original mod source code and this downstream adaptation are distributed
+under the GNU Lesser General Public License v3.0 (`LGPL-3.0`). Both required
+license texts are included: `LICENSE.txt` (GNU LGPL v3.0) and
+`COPYING.GPL3.txt` (GNU GPL v3.0).
+
+Modification details and attribution are documented in `NOTICE.md`. Asset
+licensing terms are documented in `LICENSE-ASSETS.txt`.
+
+Anyone distributing a compiled version of this port must also provide the
+corresponding LGPL-3.0 source and preserve the license and notices. This
+repository does not contain Minecraft game binaries or All Rights Reserved
+media assets.
+
+## Upstream project
+
+- The Aether (The Aether Team): https://github.com/The-Aether-Team/The-Aether
+
+## Public servers and modpacks
+
+The LGPL-3.0 license permits use of the adapted code on public servers and
+inclusion in modpacks, provided that recipients receive access to the matching
+source code and license notices and that no All Rights Reserved assets are
+redistributed without permission from their copyright holders.
