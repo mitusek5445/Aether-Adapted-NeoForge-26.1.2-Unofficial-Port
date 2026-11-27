@@ -1,0 +1,217 @@
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = "${minecraft_version}-${mod_version}-neoforge"
+group = mod_group
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'owo.forceDisableDebug', 'true'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+
+        client {
+            client()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        clientAuth {
+            client()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            devLogin = true
+        }
+
+        server {
+            server()
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath(), '--existing', file('src/generated/resources/').getAbsolutePath(), '--existing-mod', 'nitrogen_internals', '--existing-mod', 'cumulus_menus'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            exclude 'com/aetherteam/aether/data/generators/**'
+            exclude 'com/aetherteam/aether/data/providers/**'
+        }
+        resources {
+            srcDir 'src/generated/resources'
+        }
+    }
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude '.cache/'
+    exclude '**/*.png'
+    exclude { FileTreeElement element ->
+        def p = element.path.replace('\\', '/')
+        return p.startsWith('assets/aether/textures/') ||
+               p.startsWith('assets/aether/sounds/') ||
+               p.startsWith('packs/') && (p.contains('/textures/') || p.contains('/sounds/')) ||
+               p.endsWith('pack.png') ||
+               p.equals('aether.png')
+    }
+}
+
+tasks.named('jar', Jar) {
+    exclude '**/*.png'
+    exclude { FileTreeElement element ->
+        def p = element.path.replace('\\', '/')
+        return p.startsWith('assets/aether/textures/') ||
+               p.startsWith('assets/aether/sounds/') ||
+               p.startsWith('packs/') && (p.contains('/textures/') || p.contains('/sounds/')) ||
+               p.endsWith('pack.png') ||
+               p.equals('aether.png')
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    implementation "com.aetherteam.nitrogen:nitrogen_internals:${project.nitrogen_version}"
+    implementation "com.aetherteam.cumulus:cumulus_menus:${project.cumulus_version}"
+
+    jarJar("com.aetherteam.nitrogen:nitrogen_internals:${project.nitrogen_version}") {
+        version {
+            strictly "[${project.nitrogen_version},)"
+            prefer "${project.nitrogen_version}"
+        }
+    }
+
+    jarJar("com.aetherteam.cumulus:cumulus_menus:${project.cumulus_version}") {
+        version {
+            strictly "[${project.cumulus_version},)"
+            prefer "${project.cumulus_version}"
+        }
+    }
+
+
+
+//    runtimeOnly "io.github.flemmli97:debugutils:1.21-${project.debugutils_version}-neoforge" //todo
+//
+//    compileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_version}"
+//    compileOnly "mezz.jei:jei-${project.minecraft_version}-neoforge:${project.jei_version}"
+//
+    compileOnly "curse.maven:jade-324717:${project.jade_version}"
+    compileOnly "curse.maven:lootr-361276:${project.lootr_version}"
+
+//    implementation fileTree(dir: 'libs', include: '*.jar')
+
+    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${project.rei_version}"
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+    compileOnly "dev.architectury:architectury-neoforge:${architectury_version}"
+
+
+}
+
+repositories {
+    maven { url = "https://jitpack.io" }
+    maven { url = "https://maven.blamejared.com" }
+    maven { url = "https://maven.theillusivec4.top/" }
+    maven { url = "https://cursemaven.com" }
+    maven { url = "https://dvs1.progwml6.com/files/maven/" }
+    maven { url = "https://gitlab.com/api/v4/projects/21830712/packages/maven" }
+    maven { url = "https://maven.wispforest.io" }
+    maven { url = "https://maven.wispforest.io/releases" }
+    maven { url = "https://maven.shedaniel.me/" }
+    maven { url = "https://maven.fabricmc.net" }
+    maven { url = "https://maven.su5ed.dev/releases" }
+    maven { url = "https://maven.architectury.dev/" }
+    maven { url = "https://packages.aether-mod.net/Nitrogen" }
+    maven { url = "https://packages.aether-mod.net/Cumulus" }
+    mavenLocal()
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_version            : mod_version,
+        mod_license            : mod_license,
+        mod_url                : mod_url,
+        mod_update             : mod_update,
+        mod_tracker            : mod_tracker,
+        mod_credits            : mod_credits,
+        mod_authors            : mod_authors,
+        mod_description        : mod_description,
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        neo_version_range      : neo_version_range,
+        loader_version_range   : loader_version_range
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.compilerArgs << "-Xmaxerrs" << "9000"
+}
+
+tasks.register('sourceJar', Jar) {
+    dependsOn 'classes'
+    from sourceSets.main.allSource
+    archiveClassifier = 'sources'
+}
+
+compileJava {
+    options.incremental = false
+}
+
+/*
+publishing { ... }
+curseforge { ... }
+modrinth { ... }
+*/
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+

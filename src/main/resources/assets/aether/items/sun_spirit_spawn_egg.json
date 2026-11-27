@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "aether:item/sun_spirit_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -68352
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -37631
+      }
+    ]
+  }
+}
